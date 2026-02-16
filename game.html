@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RC Crawler Game</title>
+
+<style>
+body{
+  margin:0;
+  background:#020617;
+  color:white;
+  text-align:center;
+  font-family:Arial;
+}
+
+canvas{
+  background:#111827;
+  display:block;
+  margin:10px auto;
+  border-radius:10px;
+}
+
+.controls{
+  margin-top:10px;
+}
+
+button{
+  padding:15px;
+  margin:5px;
+  font-size:18px;
+  border:none;
+  border-radius:8px;
+  background:#22c55e;
+}
+</style>
+</head>
+
+<body>
+
+<h2>🚙 RC Trail Game</h2>
+<p>Drive and avoid rocks!</p>
+
+<canvas id="game" width="320" height="420"></canvas>
+
+<div class="controls">
+  <button onclick="moveLeft()">⬅️</button>
+  <button onclick="moveRight()">➡️</button>
+</div>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+let car={x:140,y:360,w:40,h:40};
+let rocks=[];
+let score=0;
+
+function drawCar(){
+  ctx.fillStyle="#22c55e";
+  ctx.fillRect(car.x,car.y,car.w,car.h);
+}
+
+function drawRocks(){
+  ctx.fillStyle="#ef4444";
+  rocks.forEach(r=>{
+    ctx.fillRect(r.x,r.y,30,30);
+  });
+}
+
+function updateRocks(){
+  if(Math.random()<0.03){
+    rocks.push({x:Math.random()*290,y:0});
+  }
+  rocks.forEach(r=>r.y+=4);
+}
+
+function collision(){
+  rocks.forEach(r=>{
+    if(car.x<r.x+30 &&
+       car.x+car.w>r.x &&
+       car.y<r.y+30 &&
+       car.y+car.h>r.y){
+         alert("Game Over! Score: "+score);
+         document.location.reload();
+       }
+  });
+}
+
+function moveLeft(){ car.x-=20; }
+function moveRight(){ car.x+=20; }
+
+function gameLoop(){
+  ctx.clearRect(0,0,320,420);
+  drawCar();
+  drawRocks();
+  updateRocks();
+  collision();
+  score++;
+  requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+
+</body>
+</html>
